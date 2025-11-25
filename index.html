@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6 Günlük PUSH-PULL-LEGS Programı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Inter Font'u varsayılan olarak ayarla */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+            transition: background-color 0.3s, color 0.3s; /* Dark Mode geçişi için */
+        }
+        
+        /* Özel kaydırma çubuğu stili (opsiyonel) */
+        .scrollable-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scrollable-content::-webkit-scrollbar-thumb {
+            background-color: #6366f1; /* Indigo-500 */
+            border-radius: 4px;
+        }
+        .scrollable-content::-webkit-scrollbar-track {
+            background-color: #e5e7eb; /* Gray-200 */
+        }
+        
+        /* DARK MODE STYLES */
+        body.dark {
+            background-color: #1a202c; /* Koyu arka plan */
+            color: #e2e8f0; /* Açık metin rengi */
+        }
+        .dark header {
+            background-color: #2d3748; /* Başlık arka planı */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.25);
+        }
+        .dark header h1 {
+            color: #9f7aea; /* Başlık rengi (mor tonu) */
+        }
+        .dark header p {
+            color: #a0aec0; /* Açıklama metin rengi */
+        }
+        .dark input#searchInput {
+            background-color: #4a5568; /* Arama kutusu arka planı */
+            color: #e2e8f0;
+            border-color: #4f46e5;
+        }
+        .dark .bg-white {
+            background-color: #2d3748; /* Beyaz kartların karanlık karşılığı */
+            color: #e2e8f0;
+        }
+        .dark .text-gray-800 { color: #e2e8f0; }
+        .dark .text-gray-600 { color: #a0aec0; }
+        .dark .text-indigo-700 { color: #9f7aea; }
+        .dark .text-indigo-600 { color: #b794f4; }
+        .dark .day-block {
+            border-color: #4f46e5 !important; /* Gün bloğu üst çizgisi */
+        }
+        .dark .bg-gray-50 { 
+            background-color: #4a5568; 
+            border-color: #4a5568;
+        }
+        .dark .exercise-card {
+            border-color: #4a5568;
+        }
+        .dark .border-gray-100 { border-color: #4a5568; }
+        .dark .text-gray-700 { color: #e2e8f0; }
+        .dark .text-gray-500 { color: #a0aec0; }
+        .dark #noResults {
+            background-color: #4a5568;
+            border-color: #ecc94b;
+            color: #ecc94b;
+        }
+
+        /* Modal Stilleri */
+        .modal {
+            display: none; /* Varsayılan olarak gizli */
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.9);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            margin: auto;
+            display: block;
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            object-fit: contain;
+            animation: zoomIn 0.3s;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .modal-close:hover,
+        .modal-close:focus {
+            color: #bbb;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0 }
+            to { opacity: 1 }
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.8); }
+            to { transform: scale(1); }
+        }
+        /* Responsiveness */
+        @media (max-width: 640px) {
+            header h1 { font-size: 1.9rem !important; line-height: 2.2rem !important; }
+            header p{ font-size: .95rem !important; }
+            #searchInput{ padding: 10px !important; font-size: 15px!important; }
+            .day-block { padding: 14px !important; }
+            .day-block h2{ font-size: 1.4rem !important; }
+            .day-block .grid{ gap: 14px !important; }
+            .exercise-card{ flex-direction: column !important; }
+            .exercise-card img{ height: 180px !important; }
+            .exercise-card .detail{ padding: 12px !important; }
+            .exercise-card h4{ font-size: 1.1rem !important; }
+            .exercise-card p{ font-size: .85rem !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <header class="text-center mb-10 bg-white p-6 rounded-xl shadow-lg">
+            <h1 class="text-4xl font-extrabold text-indigo-700 sm:text-5xl">6 Günlük Antrenman Takipçisi</h1>
+            <p class="mt-3 text-lg text-gray-600">Programınızı düzenleyin, hareketleri öğrenin ve gelişiminizi takip edin.</p>
+            
+            <button id="darkModeToggle" class="mt-4 p-2 text-sm font-medium rounded-lg text-white bg-indigo-500 hover:bg-indigo-600 transition duration-150">
+                🌑 Karanlık Tema Aç
+            </button>
+        </header>
+
+        <div class="mb-8 p-4 bg-white rounded-xl shadow-md sticky top-0 z-10">
+            <input type="text" id="searchInput" placeholder="Örn: Pazartesi, Deadlift, PUSH..." 
+                class="w-full p-4 border-2 border-indigo-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-lg transition duration-150"
+                oninput="filterWorkouts(event.target.value)">
+            <p class="mt-2 text-sm text-gray-500">Gün (Pazartesi), Bölge (Sırt) veya Hareket (Squat) adına göre arama yapabilirsiniz.</p>
+        </div>
+
+        <div id="workoutsContainer" class="grid gap-8">
+            </div>
+
+        <div id="noResults" class="hidden text-center p-10 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 rounded-xl mt-10">
+            <p class="font-semibold text-xl">Aradığınız kriterlere uygun antrenman bulunamadı. Lütfen aramanızı kontrol edin.</p>
+        </div>
+    </div>
+
+    <div id="imageModal" class="modal">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+
+    <script>
+        // --- 1. Program Verisi Tanımlaması (Türkçe) ---
+        const workoutProgram = [
+            {
+                dayId: 1, day: "Pazartesi", focus: "PUSH", 
+                groups: [
+                    { 
+                        name: "Göğüs", 
+                        icon: "💪",
+                        exercises: [
+                            { name: "Bench Press", setReps: "4x6-8", howTo: "Barı yavaşça indirin, göğsünüzle temas ettirin ve patlayıcı şekilde yukarı itin.", imageUrl: "bench.jpg", muscles: "Göğüs, Ön Omuz, Triceps", difficulty: "Zor", note: "Omuzları geride, kürek kemiklerini sıkıştırın ve ayakları yere sağlam basın." },
+                            { name: "Incline Dumbbell Press", setReps: "4x8-10", howTo: "45 derecelik eğimli sehpada dambılları göğsün üst kısmına doğru itin.", imageUrl: "InclineDumblePress.jpg", muscles: "Üst Göğüs, Ön Omuz", difficulty: "Orta", note: "Hareketi acele etmeden, üst göğsü hissederek yapın." },
+                            { name: "Machine Fly", setReps: "3x12-15", howTo: "Kabloları göğsünüzü sıkıştırarak önde birleştirin.", imageUrl: "Machine-Fly.jpg", muscles: "İç Göğüs", difficulty: "Kolay", note: "Sıkıştırma anında bir saniye bekleyin ve kolları çok geriye açmayın." }
+                        ]
+                    },
+                    { 
+                        name: "Omuz", 
+                        icon: "⭕",
+                        exercises: [
+                            { name: "Dumbbell Shoulder Press", setReps: "4x8-10", howTo: "Dambılları kulak hizasından başlayarak yukarı itin.", imageUrl: "schulterdruecken-kurzhanteln.jpg", muscles: "Ön Omuz, Orta Omuz, Triceps", difficulty: "Zor", note: "Ağırlığı yukarı iterken nefes verin ve bel boşluğunuzu koruyun." },
+                            { name: "Side Lateral Raise", setReps: "4x12-15", howTo: "Dambılları dirsekler hafif bükülerek omuz hizasına kadar yanlara doğru kaldırın.", imageUrl: "seitenheben-kurzhanteln-800x448.jpg", muscles: "Orta Omuz", difficulty: "Orta", note: "Dirsekleri dambıllardan biraz yukarıda tutarak torku artırın." },
+                            { name: "Machine Shoulder Press", setReps: "3x10", howTo: "Makinede kontrollü bir şekilde press yapın.", imageUrl: "lever-seated-shoulder-press.jpg", muscles: "Ön Omuz, Orta Omuz, Triceps", difficulty: "Orta", note: "Makinenin ayarını boyunuza göre yapın, tam yukarı kilitlemeyin." }
+                        ]
+                    },
+                    { 
+                        name: "Arka Kol (Triceps)", 
+                        icon: "🦴",
+                        exercises: [
+                            { name: "Rope Pushdown", setReps: "3x12", howTo: "İpi aşağı doğru iterken triceps'i sıkıştırın.", imageUrl: "02001101-Cable-Pushdown-with-rope-attachment_Upper-Arms_small.jpg", muscles: "Triceps (Dış Kafa)", difficulty: "Kolay", note: "Dirsekleri vücuda yakın tutun ve son aşamada ipi ikiye ayırın." },
+                            { name: "Skull Crusher", setReps: "3x10", howTo: "Barı alnınıza doğru yavaşça indirin ve triceps ile yukarı itin.", imageUrl: "8BAC38D5-F0D6-DD5C-EE2A-8C07016C9A03.jpg", muscles: "Triceps (Uzun Kafa)", difficulty: "Zor", note: "Barı kontrolle indirin, dirseklerinizi sabitleyin." },
+                            { name: "Dips (makine olabilir)", setReps: "3x8-10", howTo: "Vücudunuzu aşağı indirip yukarı iterken gövdenizi dik tutun.", imageUrl: "arnold-dips-800x448.jpg", muscles: "Triceps, Alt Göğüs", difficulty: "Orta", note: "Vücudu dik tutmak triceps'i, öne eğmek göğsü hedefler." }
+                        ]
+                    }
+                ]
+            },
+            {
+                dayId: 2, day: "Salı", focus: "PULL",
+                groups: [
+                    { 
+                        name: "Sırt",
+                        icon: "🦅",
+                        exercises: [
+                            { name: "seated cable row", setReps: "4x5", howTo: "Sırtınızı düz tutarak barı yerden kaldırın, kalçanızı öne itin.", imageUrl: "seatedcable.jpg", muscles: "Orta Sırt, Latissimus Dorsi", difficulty: "Orta", note: "Hareketi kollarla değil, kürek kemiklerini sıkarak başlatın." },
+                            { name: "Lat Pulldown", setReps: "4x10", howTo: "Barı göğsünüze doğru çekerken sırtınızı kasın.", imageUrl: "images.jfif", muscles: "Latissimus Dorsi (Kanat)", difficulty: "Orta", note: "Barı çekerken hafifçe geriye yaslanın, sırtınızı hissedin." },
+                            { name: "Barbell Row", setReps: "4x8", howTo: "Eğilerek barı karnınıza doğru çekin, kürek kemiklerini sıkıştırın.", imageUrl: "barbel.jpg", muscles: "Orta Sırt, Latissimus Dorsi", difficulty: "Zor", note: "45 derecelik açıyı koruyun ve belinizi bükmeyin." },
+                            { name: "Straight Arm Pulldown", setReps: "3x12-15", howTo: "Kollar düz pozisyonda kabloyu aşağı doğru itin, lat kaslarını hissedin.", imageUrl: "Rope-Straight-Arm-Pulldown.jpg", muscles: "Latissimus Dorsi", difficulty: "Kolay", note: "Dirseklerinizi hafif bükün ve hareketi sadece omuz ekleminden yapın." }
+                        ]
+                    },
+                    { 
+                        name: "Arka Omuz",
+                        icon: "🎯",
+                        exercises: [
+                            { name: "Face Pull", setReps: "3x15", howTo: "İpi yüzünüze doğru çekin, arka omuz ve rotator cuff kaslarını çalıştırın.", imageUrl: "images (1).jfif", muscles: "Arka Omuz, Rotator Cuff", difficulty: "Orta", note: "İpi çekerken bileklerinizi dışa doğru çevirin." }
+                        ]
+                    },
+                    { 
+                        name: "Biceps",
+                        icon: "🔥",
+                        exercises: [
+                            { name: "Barbell Curl", setReps: "3x10", howTo: "Ayakta, barı biceps kaslarınızı sıkarak yukarı kaldırın.", imageUrl: "ez-barbell-curl.jpg", muscles: "Biceps (Uzun Kafa)", difficulty: "Orta", note: "Belinizden destek almaktan kaçının, kontrollü yapın." },
+                            { name: "Hammer Curl", setReps: "3x10", howTo: "Dambılları nötr tutuşla (avuç içleri birbirine bakacak) kaldırın.", imageUrl: "How-to-Do-a-Hammer-Curl.jpg", muscles: "Brachialis, Ön Kol", difficulty: "Kolay", note: "İki elinizi aynı anda veya sıra ile yapabilirsiniz." },
+                            { name: "Cable Biceps Curl", setReps: "3x10", howTo: "Kablo makinesinde sürekli gerilim altında curl yapın.", imageUrl: "cable-biceps-curl-1024x768.png", muscles: "Biceps", difficulty: "Orta", note: "Kabloyu bicepsinizi sıkarak omuz hizasına kadar çekin." } 
+                        ]
+                    }
+                ]
+            },
+            {
+                dayId: 3, day: "Çarşamba", focus: "LEGS",
+                groups: [
+                    { 
+                        name: "Bacak - Kalça",
+                        icon: "🦵",
+                        exercises: [
+                            { name: "Squat (makine veya serbest)", setReps: "4x8", howTo: "Kalçayı geriye doğru iterek, dizleri ayak parmaklarını geçmeyecek şekilde çömelin.", imageUrl: "squat.jpg", muscles: "Quadriceps, Gluteus, Hamstring", difficulty: "Zor", note: "Derinliğe odaklanın ve sırtınızın düz olduğundan emin olun." },
+                            { name: "Leg Press", setReps: "4x12", howTo: "Ayaklarınızı platforma yerleştirin ve bacaklarınızı itin.", imageUrl: "legpress.jpg", muscles: "Quadriceps, Gluteus", difficulty: "Orta", note: "Dizlerinizi tam kilitlemeyin ve kalçanızın sehpada kalmasına dikkat edin." },
+                            { name: "Romanian Deadlift", setReps: "3x8-10", howTo: "Bacaklar hafif bükük, barı bacaklar boyunca aşağı indirin, hamstring gerginliğini hissedin.", imageUrl: "kreuzheben-gestreckte-beine.jpg", muscles: "Hamstring, Gluteus", difficulty: "Zor", note: "Barı indirme hızınız yavaş (3-4 saniye) olmalıdır." },
+                            { name: "Leg Extension", setReps: "3x12", howTo: "Makinede bacaklarınızı tamamen düzleştirin ve yavaşça indirin.", imageUrl: "legextension.jpg", muscles: "Quadriceps", difficulty: "Kolay", note: "En tepede 1 saniye bekleme yapın." },
+                            { name: "Leg Curl", setReps: "3x12", howTo: "Makinede hamstring kaslarınızı sıkarak bacaklarınızı bükün.", imageUrl: "seated-leg-curl-resized.jpg", muscles: "Hamstring", difficulty: "Kolay", note: "Hareketi hızlı yapmayın, negatif tekrara odaklanın." }
+                            
+                        ]
+                    }
+                ]
+            },
+            {
+                dayId: 4, day: "Perşembe", focus: "PUSH",
+                groups: [
+                    { 
+                        name: "Göğüs",
+                        icon: "🏋️",
+                        exercises: [
+                            { name: "Incline Bench Press", setReps: "4x6-8", howTo: "Eğik sehpada bench press yapın, göğsün üst kısmını hedefleyin.", imageUrl: "incline-bench-press-benefits-types-technique.jpg", muscles: "Üst Göğüs, Ön Omuz", difficulty: "Zor", note: "Barı kontrolle indirin ve itin, omuz açısını koruyun." },
+                            { name: "Chest Press Machine", setReps: "4x10", howTo: "Makinede kontrollü bir itiş hareketi yapın.", imageUrl: "machine-chest-press-resized.jpg", muscles: "Göğüs (Genel)", difficulty: "Kolay", note: "Daha çok kas hissi ve kan akışına odaklanın." },
+                            { name: "Pec Deck", setReps: "3x12-15", howTo: "Göğsünüzü sıkıştırarak kolları önde birleştirin.", imageUrl: "Pec-Deck-Fly.gif ", muscles: "İç Göğüs", difficulty: "Kolay", note: "Kolları çok geriye açmaktan kaçının, omuzları koruyun." }
+                        ]
+                    },
+                    { 
+                        name: "Omuz",
+                        icon: "🏋️",
+                        exercises: [
+                            { name: "Arnold Press", setReps: "4x10", howTo: "Dambılları önünüzde başlatıp, çevirerek yukarı itin.", imageUrl: "arnold-press-2.jpg", muscles: "Ön Omuz, Orta Omuz", difficulty: "Zor", note: "Döndürme hareketi omuzun her kafasını çalıştırır." },
+                            { name: "Lateral Raise dropset", setReps: "3 tur", howTo: "Yanlara kaldırmayı yapın ve başarısızlığa ulaştığınızda ağırlığı düşürüp devam edin. (Toplam 3 set)", imageUrl: "Dumbbell-Lateral-Raise.jpg", muscles: "Orta Omuz", difficulty: "Çok Zor", note: "Hareketi omuz hizasında bitirin, trapezius'u kullanmayın." }
+                        ]
+                    },
+                    { 
+                        name: "Arka Kol (Triceps)",
+                        icon: "🏋️",
+                        exercises: [
+                            { name: "Close-Grip Bench Press", setReps: "3x8", howTo: "Dar tutuşla bench press yaparak triceps'i hedefleyin.", imageUrl: "close-grip-barbell-bench-press-resized.jpg", muscles: "Triceps (Uzun ve İç Kafa)", difficulty: "Zor", note: "Bilekleri düz tutun ve dirsekleri dışa açmayın." },
+                            { name: "Rope Triceps Extension", setReps: "3x12", howTo: "İpi başınızın üzerinden geriye doğru uzatın.", imageUrl: "Tricep-extension-movement_f4262084-68e0-460c-aa8e-5dcda55cc7bf_1199x.jpg", muscles: "Triceps (Uzun Kafa)", difficulty: "Orta", note: "Dirsekleri sabit tutun, sadece ön kolu hareket ettirin." }
+                        ]
+                    }
+                ]
+            },
+            {
+                dayId: 5, day: "Cuma", focus: "PULL",
+                groups: [
+                    { 
+                        name: "Sırt",
+                        icon: "🔥",
+                        exercises: [
+                            
+                            { name: "T-Bar Row", setReps: "4x8", howTo: "T-Bar makinesinde karın bölgesine doğru kürek çekme hareketi yapın.", imageUrl: "tbar.jpg", muscles: "Orta Sırt, Kalınlık", difficulty: "Zor", note: "Maksimum gerilme ve sıkışma aralığını kullanın." },
+                            { name: "Close Grip Lat Pulldown", setReps: "4x10", howTo: "Dar tutuşla lat pulldown yaparak sırtın orta kısmını hedefleyin.", imageUrl: "close-neutral-grip-lat-pull-down-1-360x180.jpg", muscles: "Latissimus Dorsi, Orta Sırt", difficulty: "Orta", note: "Dirsekleri vücuda yakın tutarak hareket edin." },
+                            { name: "Machine Row", setReps: "3x12", howTo: "Oturarak makine ile kürek çekme hareketi.", imageUrl: "rudern-geraet.jpg", muscles: "Orta Sırt", difficulty: "Kolay", note: "Geniş bir açıda, kürek kemiklerini birleştirerek çekin." }
+                        ]
+                    },
+                    { 
+                        name: "Arka Omuz",
+                        icon: "🎯",
+                        exercises: [
+                            { name: "Reverse Fly", setReps: "3x15", howTo: "Eğilerek veya makinede dambılları/kolları yana açın.", imageUrl: "reverse.jpg", muscles: "Arka Omuz", difficulty: "Orta", note: "Ağırlığı hafif tutun ve omuzları geriye sıkıştırmaya odaklanın." }
+                        ]
+                    },
+                    { 
+                        name: "Biceps",
+                        icon: "🔥",
+                        exercises: [
+                            { name: "Concentration Curl", setReps: "3x10", howTo: "Oturarak veya ayakta kolunuzu bacağa dayayıp tek kolla yoğun curl yapın.", imageUrl: "Concentration-Curl.gif", muscles: "Biceps (Pik/Tepe)", difficulty: "Orta", note: "Maksimum konsantrasyon ve kas-zihin bağlantısı kurun." },
+                            { name: "Cable Curl", setReps: "3x12", howTo: "Kablo makinesinde curl yaparak sürekli gerilim sağlayın.", imageUrl: "indir.jfif", muscles: "Biceps", difficulty: "Kolay", note: "Negatif (indirme) kısmını yavaş ve kontrollü yapın." }
+                        ]
+                    }
+                ]
+            },
+            {
+                // *** 6. GÜN GÜNCELLENDİ: ARMS + FOREARMS ***
+                dayId: 6, day: "Cumartesi", focus: "ARMS + FOREARMS",
+                groups: [
+                    { 
+                        name: "Biceps",
+                        icon: "💪",
+                        exercises: [
+                            { name: "Barbell Curl", setReps: "4x8-10", howTo: "Barı tam kontrolle kaldırın ve indirin, biceps'i maksimum sıkıştırın.", imageUrl: "ez-barbell-curl.jpg", muscles: "Biceps (Ana Kitle)", difficulty: "Orta", note: "Hareketi sadece kollardan yapın, vücudu sallamayın." },
+                            { name: "Incline Dumbbell Curl", setReps: "4x10-12", howTo: "Eğimli sehpada uzanarak biceps'e uzun mesafeli gerilim verin.", imageUrl: "Flexor-Incline-Dumbbell-Curls.gif", muscles: "Biceps (Uzun Kafa), Germe", difficulty: "Orta", note: "Kolunuzu sehpaya dayayarak tam gerilme sağlayın." },
+                            { name: "Hammer Curl (önkolu da çalıştırır)", setReps: "3x12", howTo: "Nötr tutuşla (çekiç tutuşu) curl yaparak ön kol kaslarını ve brachialis'i hedefleyin.", imageUrl: "Hammer-Curl.gif", muscles: "Brachialis, Ön Kol", difficulty: "Kolay", note: "Dirsekleri sabit tutmaya odaklanın." }
+                        ]
+                    },
+                    { 
+                        name: "Triceps",
+                        icon: "🦴",
+                        exercises: [
+                            { name: "Rope Pushdown", setReps: "4x12", howTo: "İpi aşağı iterken triceps'i ikiye ayırarak dışa doğru çevirin.", imageUrl: "Rope-Pushdown.gif", muscles: "Triceps (Dış Kafa)", difficulty: "Kolay", note: "Tam uzama (kilitlenme) anında triceps'i sıkın." },
+                            { name: "Close-Grip Bench Press", setReps: "4x6-8", howTo: "Barı dar tutarak triceps üzerinde büyük yük sağlayın.", imageUrl: "Close-Grip-Bench-Press.gif", muscles: "Triceps (Uzun ve İç Kafa)", difficulty: "Zor", note: "Hareket boyunca dirsekleri vücuda yakın tutun." },
+                            { name: "Overhead Dumbbell Extension", setReps: "3x12", howTo: "Dambılı başınızın arkasına indirin ve triceps'i uzatarak yukarı itin.", imageUrl: "Seated-Dumbbell-Triceps-Extension.gif", muscles: "Triceps (Uzun Kafa)", difficulty: "Orta", note: "Omuzları sabit tutmaya ve tam esneme sağlamaya dikkat edin." }
+                        ]
+                    },
+                    {
+                        name: "Önkol (Forearms)",
+                        icon: "✋",
+                        exercises: [
+                            { name: "Wrist Curl (Dumbbell veya Z-bar)", setReps: "3x20", howTo: "Bileklerinizi sehpanın kenarından sarkıtarak elinizle ağırlığı yukarı doğru kıvırın.", imageUrl: "bilek.jpg", muscles: "Ön Kol Fleksörleri", difficulty: "Kolay", note: "Ağırlığı bırakmadan tekrarları tamamlayın, yüksek tekrar önemli." },
+                            { name: "Reverse Wrist Curl", setReps: "3x20", howTo: "Avuç içleriniz aşağı bakacak şekilde bileklerinizi kıvırın.", imageUrl: "dumbbell-reverse-wrist-curl-800.jpg", muscles: "Ön Kol Ekstansörleri", difficulty: "Kolay", note: "Hareketi yavaş ve kontrollü yapın." },
+                            { name: "Farmer Carry", setReps: "2x40 metre / ağır", howTo: "Maksimum taşıyabileceğiniz ağırlıkla 40 metre yürüyün. Ön kol ve kavrama gücünü artırır.", imageUrl: "farmers-carry-with-dumbbells-barbend-movement-gif-masters.gif", muscles: "Tüm Ön Kol, Kavrama Gücü", difficulty: "Zor", note: "Ağırlığı mümkün olduğunca ağır seçin ve durmadan yürüyün." },
+                            { name: "Dead Hang", setReps: "2 set (olduğun kadar asıl)", howTo: "Barfiks barına sadece ellerinizle asılı kalın. Kavrama gücü için kritik.", imageUrl: "dead-hang-stretch.jpg", muscles: "Kavrama Gücü", difficulty: "Çok Zor", note: "Asılı kalma süresini her antrenmanda artırmaya çalışın." }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+
+        // --- 2. Yardımcı Fonksiyonlar ---
+
+        /**
+         * Egzersiz fotoğrafına tıklandığında modalı açar.
+         * @param {string} imageUrl - Büyük açılacak görselin URL'si.
+         */
+        function openModal(imageUrl) {
+            const modal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            modal.style.display = 'flex';
+            modal.style.alignItems = 'center';
+            modal.style.justifyContent = 'center';
+            modalImage.src = imageUrl;
+        }
+
+        /**
+         * Modalı kapatır.
+         */
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+
+        /**
+         * Haftanın gününe göre workoutProgram'daki indexi döndürür.
+         * Pazar=0, Pazartesi=1, ..., Cumartesi=6
+         * Program Pazartesi'den başladığı için Pazar hariç diğer günlerin indexini eşleştirir.
+         * Pazar (0) ise 0. gün (Pazartesi) döndürülür.
+         * @returns {number} - Bugünün workoutProgram dizisindeki indeksi (0-5).
+         */
+        function getTodayIndex() {
+            const today = new Date().getDay(); // 0 (Pazar) - 6 (Cumartesi)
+            // Haftalık program Pazartesi (1) ile başladığı için
+            // 1: Pazartesi -> Index 0
+            // 2: Salı -> Index 1
+            // ...
+            // 6: Cumartesi -> Index 5
+            // 0: Pazar (Off Day veya Pazartesi'ye başlama) -> Index 0 (Pazartesi'yi göster)
+            if (today >= 1 && today <= 6) {
+                return today - 1; 
+            } else { // Pazar (0) veya tanımsızsa (varsayılan: Pazartesi)
+                return 0; 
+            }
+        }
+
+
+        /**
+         * Bir egzersiz için HTML kartı oluşturur.
+         * Eklenenler: data-img-url, muscles, difficulty, note
+         * @param {object} exercise - Egzersiz bilgileri.
+         * @returns {string} - HTML string.
+         */
+        function createExerciseCard(exercise) {
+            const imagePlaceholder = 'https://placehold.co/400x300/e5e7eb/4f46e5?text=Görsel+YOK';
+            const imageUrl = exercise.imageUrl || imagePlaceholder;
+            const isPlaceholder = !exercise.imageUrl;
+
+            // Zorluk seviyesine göre renk ataması
+            const difficultyColor = {
+                'Kolay': 'text-green-500 dark:text-green-400',
+                'Orta': 'text-yellow-500 dark:text-yellow-400',
+                'Zor': 'text-red-500 dark:text-red-400',
+                'Çok Zor': 'text-red-700 dark:text-red-500'
+            }[exercise.difficulty] || 'text-gray-500 dark:text-gray-400';
+            
+            // Tıklanabilir görsel için onclick eklendi
+            const imageElement = isPlaceholder 
+                ? `<img src="${imagePlaceholder}" alt="${exercise.name} egzersiz görseli" class="w-full h-48 lg:h-full object-cover" onerror="this.onerror=null; this.src='${imagePlaceholder}'; this.alt='Görsel yüklenemedi';">`
+                : `<img src="${imageUrl}" 
+                        alt="${exercise.name} egzersiz görseli" 
+                        class="w-full h-48 lg:h-full object-cover cursor-pointer hover:opacity-90 transition duration-150"
+                        onclick="openModal('${imageUrl}')">`;
+
+            return `
+                <div class="exercise-card flex flex-col bg-white border border-gray-200 rounded-lg overflow-hidden shadow-md hover:shadow-xl transition duration-300 transform hover:scale-[1.01] lg:flex-row dark:bg-gray-700 dark:border-gray-600">
+                    <div class="lg:w-1/3 min-h-[150px] lg:min-h-full">
+                        ${imageElement}
+                    </div>
+
+                    <div class="detail p-4 lg:p-6 lg:w-2/3">
+                        <h4 class="text-xl font-bold text-gray-800 dark:text-white">${exercise.name}</h4>
+                        <p class="text-sm font-semibold text-indigo-600 mt-1 dark:text-indigo-400">${exercise.setReps} Set & Tekrar</p>
+                        
+                        <div class="mt-4 space-y-2">
+                            <div class="text-sm">
+                                <span class="font-medium text-gray-700 dark:text-gray-200">Muscles:</span> 
+                                <span class="text-gray-600 dark:text-gray-400">${exercise.muscles || 'Bilgi Yok'}</span>
+                            </div>
+                            <div class="text-sm">
+                                <span class="font-medium text-gray-700 dark:text-gray-200">Difficulty:</span> 
+                                <span class="font-semibold ${difficultyColor}">${exercise.difficulty || 'Belirtilmemiş'}</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h5 class="font-medium text-gray-700 border-b border-gray-100 pb-1 mb-2 dark:text-gray-200 dark:border-gray-600">Dikkat Noktası:</h5>
+                            <p class="text-gray-600 text-sm leading-relaxed dark:text-gray-400">${exercise.note || 'Yapılış bilgisi mevcut değil.'}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Diğer Fonksiyonlar (FilterWorkouts ve RenderAllWorkouts) Aynı Kaldı ---
+
+        /**
+         * Bir kas grubu için HTML bloğu oluşturur.
+         * @param {string} groupName - Kas grubu adı.
+         * @param {string} icon - Emoji ikonu.
+         * @param {string} exercisesHtml - Egzersiz kartlarının HTML'i.
+         * @returns {string} - HTML string.
+         */
+        function createGroupBlock(groupName, icon, exercisesHtml) {
+            return `
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center dark:text-white">
+                        <span class="mr-3 text-3xl">${icon}</span> ${groupName}
+                    </h3>
+                    <div class="grid gap-4">
+                        ${exercisesHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Bir antrenman günü için ana HTML bloğu oluşturur.
+         * @param {object} dayData - Günün tüm verisi.
+         * @param {string} groupsHtml - Kas grubu bloklarının HTML'i.
+         * @returns {string} - HTML string.
+         */
+        function createDayBlock(dayData, groupsHtml) {
+            return `
+                <div class="day-block bg-white p-6 rounded-2xl shadow-xl border-t-8 border-indigo-500" data-day-id="${dayData.dayId}" data-focus="${dayData.focus}">
+                    <h2 class="text-3xl font-extrabold text-indigo-700 mb-2 dark:text-indigo-400">${dayData.day} Antrenmanı <span class="text-xl text-gray-500 dark:text-gray-400">(${dayData.focus})</span></h2>
+                    <hr class="mb-6 border-indigo-100 dark:border-gray-600">
+                    <div class="grid gap-6">
+                        ${groupsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+
+        /**
+         * Arama çubuğundaki metne göre antrenmanları filtreler ve görüntüler.
+         * (Filtreleme mantığı aynı, sadece Dark Mode classları eklendi)
+         */
+        function filterWorkouts(filterText) {
+            const container = document.getElementById('workoutsContainer');
+            const noResults = document.getElementById('noResults');
+            const query = filterText.toLowerCase().trim();
+            let htmlContent = '';
+            let resultsFound = false;
+
+            if (query === '') {
+                renderAllWorkouts();
+                return;
+            }
+
+            workoutProgram.forEach(dayData => {
+                let dayGroupsHtml = '';
+                let dayMatched = false;
+
+                // 1. Gün/Odak Eşleşmesi Kontrolü
+                if (dayData.day.toLowerCase().includes(query) || dayData.focus.toLowerCase().includes(query)) {
+                    dayMatched = true;
+                }
+
+                dayData.groups.forEach(group => {
+                    let groupExercisesHtml = '';
+                    
+                    // 2. Hareket Adı veya Kas Grubu Eşleşmesi Kontrolü
+                    const filteredExercises = group.exercises.filter(exercise => 
+                        exercise.name.toLowerCase().includes(query) || 
+                        dayMatched || // Eğer gün adı eşleşiyorsa, o günkü tüm hareketleri göster
+                        group.name.toLowerCase().includes(query) // Kas Grubu adı eşleşiyorsa
+                    );
+
+                    if (filteredExercises.length > 0) {
+                        resultsFound = true;
+                        
+                        // Eşleşen hareketler için kartları oluştur
+                        filteredExercises.forEach(exercise => {
+                            groupExercisesHtml += createExerciseCard(exercise);
+                        });
+
+                        // Eşleşen veya gün eşleşmesi nedeniyle gösterilen kas grubunu render et
+                        dayGroupsHtml += createGroupBlock(group.name, group.icon, groupExercisesHtml);
+                    }
+                });
+
+                // Eğer o günde herhangi bir hareket/grup eşleşmesi varsa günü render et
+                if (dayGroupsHtml.length > 0) {
+                    htmlContent += createDayBlock(dayData, dayGroupsHtml);
+                }
+            });
+
+            container.innerHTML = htmlContent;
+
+            if (htmlContent.length > 0) {
+                noResults.classList.add('hidden');
+            } else {
+                noResults.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * Programın tamamını görüntüler ve "Bugün" sekmesine kaydırır.
+         */
+        function renderAllWorkouts() {
+            const container = document.getElementById('workoutsContainer');
+            const noResults = document.getElementById('noResults');
+            let htmlContent = '';
+            const todayIndex = getTodayIndex();
+
+            workoutProgram.forEach(dayData => {
+                let dayGroupsHtml = '';
+
+                dayData.groups.forEach(group => {
+                    let groupExercisesHtml = '';
+                    
+                    group.exercises.forEach(exercise => {
+                        groupExercisesHtml += createExerciseCard(exercise);
+                    });
+
+                    dayGroupsHtml += createGroupBlock(group.name, group.icon, groupExercisesHtml);
+                });
+
+                htmlContent += createDayBlock(dayData, dayGroupsHtml);
+            });
+
+            container.innerHTML = htmlContent;
+            noResults.classList.add('hidden');
+
+            // ✅ 1) "Bugün" sekmesi otomatik öne çıksın
+            // todayIndex + 1, çünkü dayId 1'den başlıyor
+            const todayBlock = document.querySelector(`.day-block[data-day-id="${todayIndex + 1}"]`);
+            if (todayBlock) {
+                todayBlock.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                // Bugün bloğunu görsel olarak vurgula
+                todayBlock.classList.remove('border-indigo-500');
+                todayBlock.classList.add('border-indigo-700', 'ring-4', 'ring-indigo-300/50', 'dark:ring-indigo-500/50', 'transition', 'duration-500');
+
+                // Vurguyu kısa bir süre sonra kaldır (opsiyonel)
+                setTimeout(() => {
+                    todayBlock.classList.remove('ring-4', 'ring-indigo-300/50', 'dark:ring-indigo-500/50');
+                }, 3000);
+            }
+        }
+
+
+        // ✅ 4) Karanlık Tema (Dark Mode)
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const body = document.body;
+
+        function checkDarkModePreference() {
+            const isDark = localStorage.getItem('darkMode') === 'true';
+            if (isDark) {
+                body.classList.add('dark');
+                darkModeToggle.textContent = '☀️ Açık Tema Aç';
+            } else {
+                body.classList.remove('dark');
+                darkModeToggle.textContent = '🌑 Karanlık Tema Aç';
+            }
+        }
+
+        darkModeToggle.addEventListener('click', () => {
+            const isDark = body.classList.toggle('dark');
+            localStorage.setItem('darkMode', isDark);
+            darkModeToggle.textContent = isDark ? '☀️ Açık Tema Aç' : '🌑 Karanlık Tema Aç';
+        });
+
+        // Sayfa yüklendiğinde temayı ve programı yükle
+        window.onload = function() {
+            checkDarkModePreference();
+            renderAllWorkouts();
+        };
+
+        // Modal kapatma işlevini esc tuşuna bağla
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Escape") {
+                closeModal();
+            }
+        });
+        
+    </script>
+<div id="noResults" class="hidden text-center p-10 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 rounded-xl mt-10">
+            <p class="font-semibold text-xl">Aradığınız kriterlere uygun antrenman bulunamadı. Lütfen aramanızı kontrol edin.</p>
+        </div>
+    </div>
+
+    <div id="imageModal" class="modal">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+
+    <footer class="bg-white border-t border-gray-200 dark:bg-gray-900 dark:border-gray-800 mt-12">
+        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+                
+                <div class="mb-4 md:mb-0">
+                    <p class="text-lg font-bold text-indigo-600 dark:text-indigo-400">6 Günlük PUSH-PULL-LEGS Programı</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Gelişiminizi Takip Edin & Güçlenin.</p>
+                </div>
+                
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        &copy; 2025 Tüm Hakları Saklıdır. | Geliştiren: 
+                        <span class="font-semibold text-gray-700 dark:text-gray-300">Yunus Ayhan</span>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 text-center">
+                 <p class="text-xs text-gray-400 dark:text-gray-500">
+                    Sorumluluk Reddi: Bu program sadece bilgilendirme amaçlıdır. Herhangi bir egzersize başlamadan önce doktorunuza veya bir uzmana danışın.
+                 </p>
+            </div>
+            
+        </div>
+    </footer>
+</body>
+</html>
